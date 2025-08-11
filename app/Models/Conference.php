@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+
+class Conference extends Model
+{
+    use HasFactory;
+
+    protected function casts(): array
+    {
+        return [
+            'id' => 'integer',
+            'start_date' => 'datetime',
+            'end_date' => 'datetime',
+            'venue_id' => 'integer',
+        ];
+    }
+
+    public function venue(): BelongsTo
+    {
+        return $this->belongsTo(Venue::class);
+    }
+
+    public function speakers(): BelongsToMany
+    {
+        return $this->belongsToMany(Speaker::class);
+    }
+
+    public function talks(): BelongsToMany
+    {
+        return $this->belongsToMany(Talk::class);
+    }
+    // Accessor for talk count
+    public function getTalkCountAttribute(): int
+    {
+        return $this->talks()->count();
+    }
+
+    // Scope for active conferences
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'active');
+    }
+
+    // Scope for upcoming conferences
+    public function scopeUpcoming($query)
+    {
+        return $query->where('start_date', '>', now());
+    }
+}
